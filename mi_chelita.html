@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para ti 💖</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:'Georgia', serif;
+  margin:0;
+  padding:0;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  overflow-x:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  background: linear-gradient(to top, #87ceeb 0%, #d4f1f9 100%);
+  position:relative;
+}
+
+/* ===== CORAZONES FLOTANDO ===== */
+.heart-container{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:0;
+}
+
+.heart{
+  position:absolute;
+  width:15px;
+  height:15px;
+  background:#ff5e8e;
+  transform:rotate(45deg);
+  border-radius:0 0 0 0;
+}
+
+.heart::before,
+.heart::after{
+  content:"";
+  position:absolute;
+  width:15px;
+  height:15px;
+  background:#ff5e8e;
+  border-radius:50%;
+}
+
+.heart::before{top:-7.5px;}
+.heart::after{left:-7.5px;}
+
+@keyframes floatHeart{
+  0%{transform:translateY(100vh) rotate(45deg) scale(0.5);opacity:0;}
+  50%{opacity:1;}
+  100%{transform:translateY(-10vh) rotate(45deg) scale(1);}
+}
+
+/* ===== TULIPANES ===== */
+.tulip{
+  position:absolute;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  animation:sway 4s ease-in-out infinite;
+}
+
+.tulip .stem{
+  width:4px;
+  height:60px;
+  background:#2e7d32;
+  border-radius:2px;
+  z-index:1;
+}
+
+.tulip .petals{
+  position:absolute;
+  bottom:50px;
+  width:0;
+  height:0;
+  border-left:15px solid transparent;
+  border-right:15px solid transparent;
+  border-bottom:20px solid #ff4d6d;
+  border-radius:50% 50% 0 0;
+}
+
+@keyframes sway{
+  0%,100%{transform:rotate(-3deg);}
+  50%{transform:rotate(3deg);}
+}
+
+/* ===== SOBRE Y CARTA ===== */
+.container{
+  width:300px;
+  max-width:90vw;
+  height:200px;
+  cursor:pointer;
+  position:relative;
+  z-index:2;
+}
+
+.envelope{
+  width:100%;
+  height:100%;
+  background:#f4e1c1;
+  border-radius:0 0 10px 10px;
+  animation:float-envelope 3s ease-in-out infinite;
+  position:relative;
+  overflow:hidden;
+}
+
+.envelope::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:#e6cfa7;
+  clip-path:polygon(0 0,100% 0,50% 50%);
+}
+
+@keyframes float-envelope{
+  50%{transform:translateY(-10px);}
+}
+
+.letter{
+  position:absolute;
+  top:20px;
+  left:10px;
+  width:280px;
+  max-width:90vw;
+  height:380px;
+  max-height:80vh;
+  background:#fff;
+  padding:15px;
+  border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+  opacity:0;
+  transform:translateY(150px);
+  transition:1s;
+  overflow-y:auto;
+  z-index:3;
+  transform-origin:top center;
+}
+
+.letter.show{
+  opacity:1;
+  transform:translateY(-200px);
+}
+
+.letter.fold{
+  transform: translateY(0) scaleY(0);
+  transition:2s ease-in-out;
+}
+
+.hidden{display:none;}
+
+.answer-me{
+  background:#fce4ec;
+  padding:8px;
+  border-radius:6px;
+  margin-bottom:8px;
+  font-size:14px;
+}
+
+textarea{
+  width:100%;
+  height:60px;
+  resize:none;
+  font-size:14px;
+}
+
+button{
+  margin-top:10px;
+  width:100%;
+  padding:8px;
+  background:#c94f7c;
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:16px;
+}
+
+button:disabled{
+  background:#f4a3bf;
+  cursor:not-allowed;
+}
+
+.final{
+  text-align:center;
+  font-weight:bold;
+  color:#c94f7c;
+  font-size:16px;
+  line-height:1.5;
+  margin-top:10px;
+}
+
+#foreverMessage{
+  font-size:40px;
+  color:#ff0000;
+  font-weight:bold;
+  text-shadow: 2px 2px 8px #000;
+  margin-top:30px;
+  opacity:0;
+  transition:2s;
+  text-align:center;
+}
+
+/* ===== MEDIA QUERIES CELULAR ===== */
+@media (max-width:600px){
+  .container{
+    width:90vw;
+    height:180px;
+  }
+  .letter{
+    width:85vw;
+    height:70vh;
+    left:7.5vw;
+    top:10px;
+  }
+  textarea{
+    height:50px;
+    font-size:13px;
+  }
+  button{
+    font-size:14px;
+  }
+  .answer-me{
+    font-size:13px;
+  }
+  #foreverMessage{
+    font-size:30px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- CORAZONES -->
+<div class="heart-container" id="heartContainer"></div>
+
+<!-- TULIPANES -->
+<div id="tulipContainer"></div>
+
+<div class="container" id="envelope">
+  <div class="envelope"></div>
+
+  <div class="letter" id="letter">
+    <h3 id="questionTitle"></h3>
+    <div class="answer-me" id="myAnswer"></div>
+    <textarea placeholder="Tu respuesta aquí..." id="userAnswer"></textarea>
+    <button id="nextBtn" disabled>Siguiente</button>
+
+    <div class="hidden" id="end">
+      <p>
+        Eres calma en mis días,<br>
+        sonrisa que no se cansa,<br>
+        luz que guía mis pasos<br>
+        incluso cuando no alcanza.
+      </p>
+      <div class="final">
+        Jamás dudes de mi amor por ti,<br>
+        mi chelita hermosa 💕<br><br>
+        No importa la tormenta ni el camino,<br>
+        ancho o angosto, fácil o difícil,<br>
+        siempre te seguiré amando,<br>
+        siempre eligiéndote a ti,<br>
+        mi niña hermosa.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="foreverMessage">Juntos por Siempre ❤️</div>
+
+<script>
+// ===== PREGUNTAS =====
+const questions = [
+  ["¿Recuerdas la primera vez que nos vimos?", "Yo recuerdo que me enamoré y que desde entonces no he pensado en ninguna otra mujer y no quiero a nadie más, te amo a ti y estoy muy feliz."],
+  ["¿Cuál es tu recuerdo favorito de nosotros?", "Mi recuerdo favorito fue cuando te pedí que fueras mi novia ese día jeje."],
+  ["¿Qué es lo que más te hace sonreír de mí?", "Lo que me hace sonreír de ti es verte y poder admirar lo hermosa y única que eres, mi amor."],
+  ["¿Cuál crees que es nuestra canción?", "Yo diría que Tiroteo jeje."],
+  ["¿Qué te hace sentir más amada conmigo?", "Cuando me hablas cariñoso, siempre lo haces y todo el tiempo me siento amado."],
+  ["¿Cuál ha sido nuestro momento más bonito?", "El día de la familia, prácticamente la pasamos todo el día juntos, fue hermoso."],
+  ["¿Qué cualidad mía admiras más?", "Que eres fuerte, te esfuerzas y me inspiras mucho."],
+  ["¿Qué te hace sentir segura a mi lado?", "Tu amor."],
+  ["¿Qué sueño quieres cumplir conmigo?", "Casarnos, tener niños y vivir felices hasta el final de nuestros días."],
+  ["¿Por qué crees que estamos hechos el uno para el otro?", "Porque apareciste en el mejor momento, me cambiaste, me hiciste mejor y me sigues dando amor."],
+];
+
+let index = 0;
+
+const envelope = document.getElementById("envelope");
+const letter = document.getElementById("letter");
+const title = document.getElementById("questionTitle");
+const myAnswer = document.getElementById("myAnswer");
+const nextBtn = document.getElementById("nextBtn");
+const userAnswer = document.getElementById("userAnswer");
+const end = document.getElementById("end");
+const foreverMessage = document.getElementById("foreverMessage");
+
+// ===== CORAZONES INFINITOS =====
+const heartContainer = document.getElementById("heartContainer");
+
+function createHeart(){
+  const heart = document.createElement("div");
+  heart.classList.add("heart");
+  heart.style.left = Math.random()*100 + "vw";
+  heart.style.width = 10 + Math.random()*20 + "px";
+  heart.style.height = heart.style.width;
+  heart.style.animation = `floatHeart ${5 + Math.random()*5}s linear forwards`;
+  heartContainer.appendChild(heart);
+  setTimeout(() => heart.remove(), 10000);
+}
+setInterval(createHeart, 300);
+
+// ===== TULIPANES ALEATORIOS =====
+const tulipContainer = document.getElementById("tulipContainer");
+
+function createTulip(){
+  const tulip = document.createElement("div");
+  tulip.classList.add("tulip");
+  tulip.style.left = Math.random()*100 + "vw";
+  tulip.style.bottom = Math.random()*50 + "px"; 
+  tulip.style.animationDuration = 3 + Math.random()*3 + "s";
+  
+  const stem = document.createElement("div");
+  stem.classList.add("stem");
+  
+  const petals = document.createElement("div");
+  petals.classList.add("petals");
+  
+  tulip.appendChild(stem);
+  tulip.appendChild(petals);
+  tulipContainer.appendChild(tulip);
+  
+  setTimeout(() => tulip.remove(), 15000);
+}
+setInterval(createTulip, 500);
+
+// ===== APERTURA DE CARTA =====
+envelope.onclick = () => {
+  letter.classList.add("show");
+  loadQuestion();
+};
+
+// Habilitar el botón cuando ella escriba algo
+userAnswer.addEventListener("input", () => {
+  nextBtn.disabled = userAnswer.value.trim() === "";
+});
+
+// CARGAR PREGUNTAS
+function loadQuestion(){
+  if(index < questions.length){
+    title.textContent = questions[index][0];
+    myAnswer.textContent = "Mi respuesta: " + questions[index][1];
+    userAnswer.value = "";
+    nextBtn.disabled = true;
+  } else {
+    title.classList.add("hidden");
+    myAnswer.classList.add("hidden");
+    userAnswer.classList.add("hidden");
+    nextBtn.classList.add("hidden");
+    end.classList.remove("hidden");
+    // Después de 10 segundos doblar la carta y mostrar el mensaje
+    setTimeout(() => {
+      letter.classList.add("fold");
+      setTimeout(() => {
+        foreverMessage.style.opacity = 1;
+      }, 2000); // Mensaje aparece después de que la carta se dobla
+    }, 10000);
+  }
+}
+
+nextBtn.onclick = () => {
+  index++;
+  loadQuestion();
+};
+</script>
+
+</body>
+</html>
